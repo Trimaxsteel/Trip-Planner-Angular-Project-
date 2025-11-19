@@ -1,0 +1,14 @@
+<div class="login-container">
+  <h2>Login</h2>
+  <form>
+    <div class="form-group">
+      <label for="username">Username:</label>
+      <input type="text" [(ngModel)]="logindata.username" name="username" id="username" placeholder="Enter your username" required>
+    </div>
+    <div class="form-group">
+      <label for="password">Password:</label>
+      <input type="password" [(ngModel)]="logindata.password" id="password"  name="password" placeholder="Enter your password" required>
+    </div>
+    <button (click)="loginuser()"type="submit" class="login-btn">Login</button>
+  </form>
+</div>

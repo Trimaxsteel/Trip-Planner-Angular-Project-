@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Simple Trip Planner</title>
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            text-align: center; /* Center all block-level content */
+            padding-top: 20px;
+        }
+
+        form {
+            display: inline-block; /* Allows the form to be centered */
+            text-align: left;    /* Re-aligns the form's content to the left */
+            border: 1px solid #ccc;
+            border-radius: 8px;
+            padding: 24px;
+            max-width: 400px;
+            width: 90%;
+        }
+
+        /* Add spacing between form elements */
+        form div {
+            margin-bottom: 15px;
+        }
+        
+        /* Ensure labels and inputs behave predictably */
+        label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: 600;
+        }
+
+        input[type="date"],
+        input[type="text"],
+        input[type="number"],
+        select {
+            width: 100%;
+            padding: 8px;
+            box-sizing: border-box; /* Ensures padding doesn't break width */
+            border: 1px solid #ddd;
+            border-radius: 4px;
+        }
+
+        button {
+            width: 100%;
+            padding: 10px;
+            background-color: #007bff;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 16px;
+        }
+        button:hover {
+            background-color: #0056b3;
+        }
+
+    </style>
+</head>
+<body>
+
+    <h1>Plan Your Next Trip</h1>
+    <p>Fill out the details below to get started.</p>
+
+    <!-- 
+      This form collects all the user inputs. 
+      The 'action' attribute would specify where to send the data (e.g., a server script),
+      but for this simple example, it's not set.
+    -->
+    <form action="#" method="get">
+        
+        <!-- Start Date Input -->
+        <div>
+            <label for="start-date">Start Date:</label>
+            <input type="date" id="start-date" [(ngModel)]="inputvalues.start_date" name="start_date">
+        </div>
+
+        <!-- End Date Input -->
+        <div>
+            <label for="end-date">End Date:</label>
+            <input type="date" id="end-date" [(ngModel)]="inputvalues.end_date" name="end_date">
+        </div>
+
+        <!-- Trip Type Selection -->
+        <div>
+            <label for="trip-type">Trip Type:</label>
+            <select id="trip-type" [(ngModel)]="inputvalues.trip_type" name="trip_type">
+                <option value="">Select a trip type</option>
+                <option *ngFor="let t of triptype" [value]="t">{{t}}</option>
+            </select>
+        </div>
+
+        <!-- Destination Input -->
+        <div>
+            <label for="destination">Destination:</label>
+            <input type="text" id="destination" [(ngModel)]="inputvalues.destination" name="destination" placeholder="e.g., Paris, France">
+        </div>
+
+        <!-- Budget Input -->
+        <div>
+            <label for="budget">Budget ($):</label>
+            <input type="number" id="budget" [(ngModel)]="inputvalues.budget" name="budget" min="0" step="100" placeholder="e.g., 1500">
+        </div>
+
+        <!-- Error Message -->
+        <div *ngIf="error" style="color: red; margin-bottom: 15px;">
+            {{ error }}
+        </div>
+
+        <!-- Loading Message -->
+        <div *ngIf="loading" style="color: blue; margin-bottom: 15px;">
+            Loading response from Gemini AI...
+        </div>
+
+        <!-- Submit Button -->
+        <div>
+            <button type="button" (click)="submitTrip()" [disabled]="loading">Submit Plan</button>
+        </div>
+
+        <!-- API Response Display -->
+        <div *ngIf="apiResponse" style="margin-top: 20px; padding: 15px; background-color: #f0f0f0; border-radius: 4px;">
+            <h3 style="color: #333; margin-top: 0;">✨ AI-Generated Travel Plan ✨</h3>
+            
+            <!-- If response has title array -->
+            <div *ngIf="apiResponse.title">
+                <div *ngFor="let item of apiResponse.title" style="margin-bottom: 20px; padding: 15px; background-color: white; border-radius: 4px; border-left: 4px solid #4CAF50;">
+                    <h4 style="color: #4CAF50; margin-top: 0;">{{ item.Name }}</h4>
+                    <div *ngIf="item.text && item.text.length > 0">
+                        <ul style="margin: 10px 0;">
+                            <li *ngFor="let detail of item.text" style="margin-bottom: 8px; color: #555;">
+                                {{ detail }}
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+
+            <!-- If response has rawText -->
+            <div *ngIf="apiResponse.rawText" style="white-space: pre-wrap; color: #555; line-height: 1.6;">
+                {{ apiResponse.rawText }}
+            </div>
+
+            <!-- Fallback: display entire object as formatted JSON -->
+            <div *ngIf="!apiResponse.title && !apiResponse.rawText" style="background-color: white; padding: 10px; border-radius: 4px; overflow-x: auto;">
+                <pre style="margin: 0; color: #333;">{{ apiResponse | json }}</pre>
+            </div>
+        </div>
+
+    </form>
+
+</body>
+</html>
